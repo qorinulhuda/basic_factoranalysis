@@ -1,12 +1,12 @@
 <div align="center">
 
-# 📊 Basic Principal Component Analysis (PCA) in R
+# 🧬 Basic Factor Analysis (FA) in R
 **Practicum Documentation — Applied Multivariate Analysis (Analisis Peubah Ganda)**
 
 [![R](https://img.shields.io/badge/Language-R_4.x-276DC3?style=for-the-badge&logo=r&logoColor=white)](https://www.r-project.org/)
 [![RStudio](https://img.shields.io/badge/IDE-RStudio-75AADB?style=for-the-badge&logo=rstudio&logoColor=white)](https://posit.co/)
 [![Institution](https://img.shields.io/badge/Institution-Politeknik_Statistika_STIS-003366?style=for-the-badge)](https://stis.ac.id/)
-[![Live Documentation](https://img.shields.io/badge/RPubs-Interactive_Report-8A2BE2?style=for-the-badge)](https://rpubs.com/Huda12/praktikum8apg)
+[![Live Documentation](https://img.shields.io/badge/RPubs-Praktikum_9_APG-8A2BE2?style=for-the-badge)](https://rpubs.com/Huda12/praktikum9apg)
 
 ---
 
@@ -20,12 +20,12 @@
 
 ## 📌 Overview
 
-This repository contains the official practicum module, R scripts, and reproducible analytical workflow for **Basic Principal Component Analysis (PCA)** under the **Applied Multivariate Analysis (*Analisis Peubah Ganda*)** course at **Politeknik Statistika STIS, Jakarta**.
+This repository contains the practicum documentation, R scripts, and reproducible analytical workflow for **Basic Factor Analysis (FA)** under the **Applied Multivariate Analysis (*Analisis Peubah Ganda*)** course at **Politeknik Statistika STIS, Jakarta**.
 
-The documentation demonstrates step-by-step dimensionality reduction techniques—transforming correlated multivariate observations into linearly uncorrelated orthogonal components while retaining maximum variance.
+Unlike Principal Component Analysis (PCA), which forms linear combinations to summarize total observed variance, **Exploratory Factor Analysis (EFA)** models observed variables as linear functions of latent **common factors** plus **specific (unique) error terms** to uncover underlying construct structure.
 
 > 🔗 **Interactive HTML Report & Rendered Output:**  
-> Access the complete web-published practicum module on RPubs: **[Praktikum 9 APG — Basic AF]([https://rpubs.com/Huda12/praktikum8apg](https://rpubs.com/Huda12/praktikum9apg))**
+> Access the complete practicum module on RPubs: **[Praktikum 9 APG — Basic Factor Analysis](https://rpubs.com/Huda12/praktikum9apg)**
 
 ---
 
@@ -33,11 +33,15 @@ The documentation demonstrates step-by-step dimensionality reduction techniques�
 
 By completing this practicum module, students and researchers will be able to:
 
-1. **Assess Multivariate Suitability:** Evaluate correlation matrices, Bartlett’s Test of Sphericity, and Kaiser-Meyer-Olkin (KMO) sampling adequacy prior to extraction.
-2. **Understand Matrix Decomposition:** Compute eigenvalues and eigenvectors from both **Covariance ($\mathbf{\Sigma}$)** and **Correlation ($\mathbf{R}$)** matrices.
-3. **Determine Optimal Components:** Select the appropriate number of principal components using **Kaiser’s Criterion ($\lambda > 1$)**, **Cumulative Proportion of Variance**, and **Scree Plot** inflection analysis.
-4. **Interpret Component Loadings & Scores:** Analyze variable contributions, orthogonality, and individual observation projections in reduced dimensional space.
-5. **Visualize Multivariate Structures:** Construct publication-ready **Scree Plots**, **Correlation Circles**, and **Biplots** in R.
+1. **Distinguish FA from PCA:** Differentiate common variance ($\mathbf{h}^2$), specific variance ($\mathbf{\psi}$), and total variance in the factor model $\mathbf{X} - \boldsymbol{\mu} = \mathbf{LF} + \boldsymbol{\varepsilon}$.
+2. **Test Factorability:** Evaluate inter-variable correlations, Kaiser-Meyer-Olkin (KMO) sampling adequacy, and Bartlett’s Test of Sphericity prior to extraction.
+3. **Extract & Rotate Factors:** Apply **Principal Axis Factoring (PAF)** or **Maximum Likelihood (ML)** estimation alongside **orthogonal (`varimax`)** or **oblique (`promax`)** rotation for simple structure interpretation.
+4. **Determine Factor Count & Fit:** Combine eigenvalue thresholds, parallel analysis, cumulative explained variance, and goodness-of-fit diagnostics.
+5. **Compute & Interpret Factor Scores:** Inspect factor loadings, communalities, uniquenesses, and individual factor scores across observations.
 
 ---
 
+
+│   ├── factor_diagram.png          # Path / factor loading structure diagram
+│   └── factor_scores_plot.png      # Latent factor score visualization
+└── README.md                       # Repository documentation
