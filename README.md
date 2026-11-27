@@ -25,7 +25,7 @@ This repository contains the official practicum module, R scripts, and reproduci
 The documentation demonstrates step-by-step dimensionality reduction techniques—transforming correlated multivariate observations into linearly uncorrelated orthogonal components while retaining maximum variance.
 
 > 🔗 **Interactive HTML Report & Rendered Output:**  
-> Access the complete web-published practicum module on RPubs: **[Praktikum 8 APG — Basic PCA](https://rpubs.com/Huda12/praktikum8apg)**
+> Access the complete web-published practicum module on RPubs: **[Praktikum 9 APG — Basic AF]([https://rpubs.com/Huda12/praktikum8apg](https://rpubs.com/Huda12/praktikum9apg))**
 
 ---
 
