@@ -1,0 +1,360 @@
+---
+title: 'Praktikum 9 APG : AF'
+author: "Qorinul Huda"
+date: "2022-10-30"
+#output: html_document
+output: rmdformats::readthedown
+---
+
+<marquee width="500" height="40">Terkadang Ambisi Tinggi dapat Menjatuhkan ke Jurang Terdalam, Lakukan versi terbaik dan Tetaplah Bersyukur</marquee>
+
+
+
+<div><img src="foto.jpeg" width="100"  alt="My Image" /></div>
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message=FALSE, warning=FALSE)
+```
+
+# _Pengantar_ {.tabset .tabset-fade .tabset-pills}
+### A. deskripsi singkat
+* Tujuan penting dari analisis faktor adalah untuk mendeskripsikan hubungan kovarians di antara banyak variabel dalam beberapa kuantitas acak yang disebut factor, dimana factor merupakan suatu variable laten. Variabel laten adalah variable yang tidak bisa diamati secara langsung (unobservable) namun bisa diasumsikan bahwa factor bisa dijelaskan oleh sekumpulan variable yang bisa diamati langsung yang disebut sebagai variable manifes atau indikator.
+
+* metode analisis yang **paling umum digunakan** untuk membantu **mengungkap hubungan** antara variabel laten yang diasumsikan dan variabel manifes.
+
+### B. Jenis Analisis Faktor
+* EFA (Exploration Factor Analisis)
+* CFA (Confirmatory Factor Analisis)
+
+### C. Metode Dalam AF
+![Metode AF](1.png)
+
+# _Penerapan 1_ {.tabset .tabset-fade .tabset-pills}
+
+![](2.png)
+![](3.png)
+
+# _Penerapan 2_ {.tabset .tabset-fade .tabset-pills}
+
+![](4.png)
+
+### susun matrix korelasi
+
+```{r}
+kor = matrix(c(1,0.02,0.96,0.42,0.01,0.02,1,0.13,0.71,0.85,0.96,0.13,1,0.5,0.11,0.42,0.71,0.5,1,0.79,0.01,0.85,0.11,0.79,1),5,5)
+kor
+eigen(kor)
+```
+### Pemilihan jumlah common factor
+
+![](5.png)
+
+### Menghitung estimasi factor loading
+
+![](6.png)
+```{r}
+#Membangun fungsi loading
+loading=function(basis){
+  vektor_eig=eigen(basis)$vectors
+  nilai_eig=matrix(c(eigen(basis)$values),1,5) #5 karena ada 5 variabel
+  sqnilai_eig=sqrt(nilai_eig)
+  print("Estimated factor loadings, sesuaikan kebutuhan jumlah faktornya")
+  for (i in 1:nrow(basis)) {
+    lod=sqnilai_eig[,i]*vektor_eig[,i]
+    print(lod)
+    }
+  hasil<-list(nilai_eig,vektor_eig,sqnilai_eig)
+  names(hasil)<-c("Nilai eigen","Vektor eigen","sqnilai_eigen")
+  return(hasil)
+}
+#Penggunaan
+loading(kor)
+```
+
+#### Menghitung Communalities dan Specific Variance
+
+![](7.png)
+![](8.png)
+
+![](9.png)
+
+![](10.png)
+
+![](11.png)
+
+![](12.png)
+
+![](13.png)
+```{r}
+#Lengkap banget keyword search on help "fa"
+library(psych)
+library(GPArotation)
+fa1 <- principal(kor,2,rotate = "none")
+fa1
+fa2 <- principal(kor,2,rotate="varimax")
+fa2
+```
+
+
+
+# _Penerapan 3_ {.tabset .tabset-fade .tabset-pills}
+
+* Gunakan dataset investmen dari package”sandwich” untuk melakukan analisis faktor. Dataset investment terdiri dari tujuh kolom. Kolom yang kita gunakan untuk analisis faktor ini terdiri dari 6 kolom atau 6 variabel yaitu:
+
+* $X_1$ = GNP, $X_2$=Investment, $X_3$=Price, $X_4$ =Interest, $X_5$ =RealGNP, $X_6$ =RealInv
+
+#### LOAD DATA
+```{r}
+data(Investment, package="sandwich") 
+Investment <- as.data.frame(Investment[,1:6])
+head(Investment)
+```
+
+
+#### Standarisasi data
+
+```{r}
+zinvestment<-data.frame(scale(Investment))
+head(zinvestment)
+```
+
+#### Eksplorasi Data
+
+```{r}
+hist(zinvestment[,1], prob=TRUE, main="X1", xlab="X1",col="orange")
+lines(density(zinvestment[,1]))
+```
+**Interpretasi** Terlihat bahwa GNP terdistribusi pada sebelah kiri.
+
+```{r}
+hist(zinvestment[,2], prob=TRUE, main="Investment", xlab="X2",col="purple") 
+lines(density(zinvestment[,2]))
+```
+
+```{r}
+hist(zinvestment[,3], prob=TRUE, main="Price", xlab="X3") 
+lines(density(zinvestment[,3]))
+```
+```{r}
+hist(zinvestment[,4], prob=TRUE, main="Interest", xlab="X4",col="Blue") 
+lines(density(zinvestment[,4]))
+```
+
+```{r}
+hist(zinvestment[,5], prob=TRUE, main="Real GNP", xlab="X5",col="violet") 
+lines(density(zinvestment[,5]))
+```
+
+```{r}
+hist(zinvestment[,6], prob=TRUE, main="Real Investment", xlab="X6",col="green") 
+lines(density(zinvestment[,6])) #
+```
+
+#### Uji Normalitas Data
+
+* Jika **menggunakan MLE** sebagai dasar penentuan faktor,maka asumsi normalitas diperlukan
+* Uji normalitas menggunakan uji mardia (multivariat normal)
+* $H_0 : Data \space Berdistribusi \space Normal \space Multivariat$
+* $H_1 : Data\space Tidak  \space Berdistribusi \space Normal\space Multivariat$
+
+```{r}
+library(MVN)
+result <- mvn(data =zinvestment,mvnTest = "mardia")
+result
+```
+#### Bartlett test dan KMO 
+
+* Uji Bartlet Sperisitas untuk menguji apakah setiap variabel saling independen atau tidak
+* $H_0 : R=I$
+* $H_1 : R\neq I$
+
+![](14.png)
+
+![](15.png)
+
+```{r}
+library(psych)
+library(Hmisc)
+```
+
+```{r}
+library(REdaS) 
+bart_spher(zinvestment) 
+KMO(zinvestment)
+```
+* **InterpretasiKMO** Semua variabel memiliki nilai MSA>0.5 sehingga dianggap reliabel dan tidak di hapus.
+
+* **Interpretasi bartlet test** Nilai Pvalue <0.05 berarti pada tingkat signifikansi 5% terdapat cukup bukti bahwa matriks korelasi tidak sama dengan matriks identitas. Sehingga variabel tidak saling independent dan dapat digunakan analisis multivariat.
+
+#### Menentukan Faktor
+
+* Menentukan banyak faktor dengan melihat nilai eigen dari covarians matriks data yang sudah di standarisasi
+
+```{r}
+R<-cov(zinvestment) 
+eigen<-eigen(R) 
+eigen
+```
+
+![](16.png)
+
+![](17.png)
+
+![](18.png)
+
+```{r}
+Investment_fac<-factanal(factors=2,covmat=R) 
+Investment_fac
+```
+
+# _Penerapan 4_ {.tabset .tabset-fade .tabset-pills}
+
+```{r}
+data2<-read.csv2(file="life_exp.csv",sep=",",row.names = 1)
+data2
+```
+#### Metode Eigen
+
+```{r}
+eigen(cor(data2))
+```
+**Interpretasi** Berdasarkan data niai eigen yang lebih dari 1 ada 2, maka usulan 2 faktor
+
+```{r}
+sapply(1:3,function(f){
+  factanal(data2,factors=f,method="mle")$PVAL
+})
+```
+```{r}
+factanal(data2,factors = 3,method="mle",rotation = "varimax")
+```
+
+# _Penerapan 5_ {.tabset .tabset-fade .tabset-pills}
+
+#### Load data
+
+* hasil survey Andy Field menggunakan SPSS Anxiety Questionnaire. SAQ-8 terdiri dari 8 pertanyaan berikut:
+1. Statistics makes me cry
+2. My friends will think I’m stupid for not being able to cope with SPSS
+3. Standard deviations excite me
+4. I dream that Pearson is attacking me with correlation coefficients
+5. I don’t understand statistics
+6. I have little experience of computers
+7. All computers hate me
+8. I have never been good at mathematics
+
+```{r}
+library(haven)
+data3<-read_spss(file="SAQ8.sav")
+data3
+```
+
+#### Uji Reliabilitas dan validitas
+
+* Uji Reliabilitas menggunakan uji cronbach alpha
+```{r}
+library(tidyverse)
+data3<-data3 %>% mutate(total=q01+q02+q03+q04+q05+q06+q07+q08)
+head(data3)
+```
+
+```{r}
+datalatfact<-data.frame(sapply(data3,as.numeric))
+head(datalatfact)
+```
+```{r}
+psych::alpha(datalatfact)
+```
+**Interpretasi** semua pertanyaan memiliki nilai alpha >0.6 , berarti semua sudah reliabel
+
+* Uji Validitas menggunakan korelasi
+
+```{r}
+Hmisc::rcorr(sapply(data3,as.numeric))
+```
+**Interpretasi** Semua pertanyaan valid
+
+#### Uji Asumsi
+
+![Catatan KMO](19.png)
+
+```{r}
+#Kecukupan sampel
+KMO(datalatfact[1:8])
+```
+**Interpretasi** Semua variabel memiliki nilai MSA >0.5, berarti ukuran sampel cukup dan reliabel.
+
+```{r}
+#Uji independensi H0: R=I, H1: R !=I
+bart_spher(datalatfact[1:8])
+```
+
+**Interpretasi** Nilai Pvalue <0.05 berarti pada tingkat signifikansi 5% terdapat cukup bukti bahwa matriks korelasi tidak sama dengan matriks identitas. Sehingga variabel tidak saling independent dan dapat digunakan analisis multivariat.
+
+#### Analisis Faktor
+
+```{r}
+R2<-cor(datalatfact[1:8])
+eigen(cor(datalatfact[1:8]))
+```
+**Rekomendasi 3 atau 4 faktor**
+
+```{r}
+analfac<-factanal(datalatfact[1:8],factors = 4)
+analfac
+```
+
+**Interpretasi**
+
+1. Statistics makes me cry
+2. My friends will think I’m stupid for not being able to cope with SPSS
+3. Standard deviations excite me
+4. I dream that Pearson is attacking me with correlation coefficients
+5. I don’t understand statistics
+6. I have little experience of computers
+7. All computers hate me
+8. I have never been good at mathematics
+
+* Nilai Pvalue(0.5)>0.05 berarti sudah memenuhi untuk analisis faktor
+* Faktor 1 terpilih q01 dan q04 (rotasi varimax)  => Faktor Ketakutan pada statistik
+* Faktor 2 terpilih q07 dan q06 =>  Faktor ketidakahlian dalam pengoperasian komputer
+* Faktor 3 terpilih q03 => Rumus
+* Faktor 4 terpilih q06 => Ketidakpahaman
+
+```{r}
+sapply(1:4,function(f){
+  factanal(datalatfact[1:8],factors=f,method="mle")$PVAL
+})
+```
+
+```{r}
+factanal(datalatfact[1:8],factors = 4,method="mle",rotation = "varimax")
+```
+# _Penerapan 6 (Soal UAS)_ {.tabset .tabset-fade .tabset-pills}
+
+![](20.png)
+
+![](21.png)
+
+#### Bagian A
+
+![](22.png)
+
+#### Bagian B
+
+![](23.png)
+
+![](24.png)
+
+#### Bagian C
+
+![](25.png)
+
+#### Bagian D
+
+![](26.png)
+
+#### Coba sendiri yak soal UAS tahun kemarin :))
+
+![](27.png)
+
+![](28.png)
