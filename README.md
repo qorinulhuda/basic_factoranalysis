@@ -12,7 +12,7 @@
 
 **Compiled by:** **Qorinul Huda**  
 *Lecturer Practicum Assistant (Asisten Praktikum Dosen)*  
-**Politeknik Statistika STIS, Jakarta**
+**Politeknik Statistika STIS 2022 - 2023, Jakarta**
 
 </div>
 
